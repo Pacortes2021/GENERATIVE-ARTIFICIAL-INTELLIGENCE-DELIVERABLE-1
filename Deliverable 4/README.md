@@ -9,7 +9,7 @@ Continuación directa de Deliverables 1–3 sobre normativa de pregrado de Ingen
 | Criterio de evaluación | Dónde verificarlo en `Deliverable 4/` |
 |---|---|
 | **Documento técnico (1 pág. A4 LaTeX)** | [`documento/main.pdf`](documento/main.pdf) · fuentes [`main.tex`](documento/main.tex) y [`grafo_d4.tex`](documento/grafo_d4.tex) |
-| **Video demostrativo (≤ 3 min)** | `[Pendiente: enlace público tras ensayo H07 y grabación]` · [`video/GUION_VIDEO_D4.md`](video/GUION_VIDEO_D4.md) · [`video/mostrar_demo_d4.py`](video/mostrar_demo_d4.py) |
+| **Video demostrativo (≤ 3 min)** | [Video (Drive, `2:55`)](https://drive.google.com/drive/folders/1CQ67x2bGteSNBBqrHokag1-mVy8Ttds_?usp=share_link) · [`video/GUION_VIDEO_D4.md`](video/GUION_VIDEO_D4.md) · [`video/mostrar_demo_d4.py`](video/mostrar_demo_d4.py) |
 | **Colab en vivo (`--solo-hf`, Pasos 1–4)** | [![Demo H07](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Pacortes2021/GENERATIVE-ARTIFICIAL-INTELLIGENCE-DELIVERABLE-1/blob/main/Deliverable%204/D4_colab_video_demo.ipynb) · [![Eval completa](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Pacortes2021/GENERATIVE-ARTIFICIAL-INTELLIGENCE-DELIVERABLE-1/blob/main/Deliverable%204/D4_colab_evaluacion.ipynb) |
 | **Adaptadores Hugging Face (`SHA-256`)** | [`Pablox0333/qwen3-4b-enrutador-udec-d4`](https://huggingface.co/Pablox0333/qwen3-4b-enrutador-udec-d4) (`ab65a4f`) · [`recuperador`](https://huggingface.co/Pablox0333/qwen3-4b-recuperador-udec-d4) (`6bd665a`) · [`redactor`](https://huggingface.co/Pablox0333/qwen3-4b-redactor-udec-d4) (`739b031`) · [`manifest_adaptadores_hf.json`](entrenamiento/manifest_adaptadores_hf.json) |
 | **Diagnóstico D3 y elección de agentes** | [`diagnostico/DIAGNOSTICO_D3.md`](diagnostico/DIAGNOSTICO_D3.md) y [`diagnostico/diagnostico_d3.json`](diagnostico/diagnostico_d3.json) |
@@ -48,11 +48,11 @@ Continuación directa de Deliverables 1–3 sobre normativa de pregrado de Ingen
 
 Evaluación bajo la pauta estricta heredada de D2/D3 ([`LEEME_PAUTA.md`](../Deliverable%203/paquete_25_dificiles/LEEME_PAUTA.md)): dato correcto y cita normativa exacta, penalizando omisión de condiciones o afirmaciones falsas extra. `Control Base (A100)` ejecuta exactamente el sistema D3 v6 con semillas `2026`.
 
-| Sistema / Control | Entorno | Orig. (50) | Dif. (25) | D3 Total (75) | Nuevas (20) | Global (95) | Llamadas (`75 / 20`) | Tiempo (`75 / 20`) |
+| Sistema / Control | Entorno | Orig. (50) | Dif. (25) | Total (75) | Nuevas (20) | Global (95) | Llamadas (`75 / 20`) | Tiempo (`75 / 20`) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | D1 Directo (`greedy`, solo abst.) | T4 | 2 (4,0%) | --- | --- | --- | --- | --- | --- |
 | Baseline Directo D2/D3 (`T=0,7`) | T4 | 1 (2,0%) | 0 (0,0%) | 1 (1,3%) | --- | --- | 75 / --- | --- |
-| RAG D2 (`E5`) | T4 (`bf16`) | 40 (80,0%) | 16 (64,0%) | 56 (74,7%) | --- | --- | 75 / --- | --- |
+| RAG D2 (`E5`) | T4 | 40 (80,0%) | 16 (64,0%) | 56 (74,7%) | --- | --- | 75 / --- | --- |
 | Multi-agente D3 Base (`v6`) | T4 | **46 (92,0%)** | **20 (80,0%)** | **66 (88,0%)** | --- | --- | 711 / --- | 137,6 min / --- |
 | Control Base (`= D3 v6`, `LoRA OFF`) | A100 `bf16` | **46 (92,0%)** | 16 (64,0%) | 62 (82,7%) | **11 (55,0%)** | 73 (76,8%) | 658 / 254 | 75,3 min / 32,8 min |
 | Solo Redactor v2 (`1-LoRA`) | A100 `bf16` | 43 (86,0%) | 17 (68,0%) | 60 (80,0%) | 10 (50,0%) | 70 (73,7%) | 648 / 212 | 75,7 min / 25,1 min |
@@ -110,7 +110,7 @@ python3 "Deliverable 4/video/mostrar_demo_d4.py" --qid dificil_25:H07 --mostrar-
 cd "Deliverable 4/documento" && tectonic grafo_d4.tex && tectonic main.tex
 ```
 
-**Estado previo a la entrega final:**
-1. **Reproducción limpia desde HF (`--solo-hf` en A100):** completada y archivada en [`comparativa_reproduccion_hf.json`](evaluacion/comparativa_reproduccion_hf.json).
+**Estado de la entrega final:**
+1. **Reproducción desde HF (`--solo-hf` en A100) y trazabilidad de pesos:** validación independiente de `7` de `75` preguntas contrastadas en [`comparativa_reproduccion_hf.json`](evaluacion/comparativa_reproduccion_hf.json), consistente en ciclos y aprobación interna del Verificador con la corrida archivada (`6/7` aprobadas, `H03` sigue fallando). Asimismo, la evaluación A100 completa usó los adaptadores locales en Drive (`ruta_evaluacion_drive` registrada en [`configuracion_3lora_75.json`](evaluacion/configuracion_3lora_75.json)), cuyo `sha256_adapter_model` coincide bit a bit con los pesos públicos verificados en Hugging Face ([`manifest_adaptadores_hf.json`](entrenamiento/manifest_adaptadores_hf.json)).
 2. **Revisión humana (`50/50` muestras):** aprobada y firmada el `2026-11-19`.
-3. **Video demostrativo (`<= 3 min`):** único pendiente — ensayar `H07` en [`D4_colab_video_demo.ipynb`](D4_colab_video_demo.ipynb) (`MONTAR_DRIVE = False`), grabar siguiendo [`GUION_VIDEO_D4.md`](video/GUION_VIDEO_D4.md) y pegar la URL pública en ambos READMEs y [`documento/main.tex`](documento/main.tex) recompilando `main.pdf`.
+3. **Video demostrativo (`2:55 <= 3 min`):** grabado en vivo sobre Colab (`MONTAR_DRIVE = False`) siguiendo [`GUION_VIDEO_D4.md`](video/GUION_VIDEO_D4.md), narrado con voz sintética (`XTTS-v2`) y publicado en [Google Drive (acceso público)](https://drive.google.com/drive/folders/1CQ67x2bGteSNBBqrHokag1-mVy8Ttds_?usp=share_link), con enlace actualizado en ambos READMEs y en [`documento/main.pdf`](documento/main.pdf).

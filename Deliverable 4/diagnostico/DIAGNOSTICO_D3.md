@@ -65,3 +65,14 @@ La decisión de elegir al agente **`Redactor`** para fine-tuning (manteniendo a 
 3. **Impacto directo esperado sobre el sistema completo:** entrenando al `Redactor` mediante QLoRA/LoRA sobre pares `(pregunta, modo, feedback, top-6 de evidencia) -> respuesta rigurosa` atacamos las cinco familias de fallo que concentran **8 de 9 errores finales** y los **reintentos evitables en primer borrador**, dejando intacta la arquitectura multi-agente de D3 para aislar limpiamente el efecto del fine-tuning en el reporte final (D1 vs D2 vs D3 vs D4 + control directo).
 
 > **Nota arquitectónica sobre el `Verificador`:** [AUDITORIA.md](../../Deliverable%203/AUDITORIA.md) registra que el Verificador recibe únicamente los primeros 700 caracteres de cada unidad en `top-6` y no siempre detecta omisiones (`7` aprobaciones incorrectas de `64`), mientras en otros casos rechaza borradores válidos (`H07`). Fortalecer el primer borrador del `Redactor` (mostrando cálculos paso a paso como `42 / 4 = 10,5`, citando cada afirmación en la evidencia exacta y evitando citas de definiciones truncables) reduce tanto errores directos como rechazos evitables del Verificador sin alterar los demás agentes.
+
+---
+
+## 5. Evolución tras la ablación inicial: de `1-LoRA` a `3-LoRA` (arquitectura entregada)
+
+Siguiendo la hipótesis de la sección anterior, se ejecutó primero **`1-LoRA` (`Solo Redactor v2`)** en A100 `bf16` manteniendo a `Enrutador`, `Recuperador` y `Verificador` con pesos base. Al evaluarlo bajo la pauta estricta sobre las `75` preguntas oficiales frente a `Control Base (A100)` (`resumen_comparativo_d4.json`):
+
+- **La exactitud no mejoró al adaptar solo al Redactor:** obtuvo **`60/75 (80,0 %)`** en D3 y **`10/20 (50,0 %)`** en preguntas nuevas, frente a **`62/75 (82,7 %)`** y **`11/20 (55,0 %)`** del Control Base.
+- **El cuello de botella operativo persistió aguas arriba:** el sistema realizó **`648` llamadas LLM** (casi idéntico a las `658` del Control Base), de las cuales **`373` (`57,6 %`)** siguieron concentradas en el **`Recuperador` Base** (más **`132`** en las `20` preguntas nuevas), repitiendo búsquedas sobre planes generados por el `Enrutador` Base.
+
+Con esa evidencia empírica posterior a la corrida `1-LoRA`, Deliverable 4 amplió la especialización al pipeline completo de generación/búsqueda (**`3-LoRA`**: **`Enrutador + Recuperador + Redactor`** sobre un único `Qwen/Qwen3-4B` NF4 conmutado vía `set_adapter()`), alcanzando **`64/75 (85,3 %)`** (`74/95` global) y reduciendo las llamadas totales a **`388` (`-41,0 %`, con `Recuperador` bajando `387 → 117`, `-69,8 %`)**. Paralelamente, se probaron dos ablaciones entrenando también al **`Verificador` (`4-LoRA v1` y `v2`)**, las cuales degradaron el rendimiento global a **`58/75 (77,3 %)`** y **`56/75 (74,7 %)`** por sobre-rechazo sobre borradores válidos (`"No aplica"`), confirmando que el `Verificador` debe permanecer en Base (`disable_adapter()`).
